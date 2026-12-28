@@ -25,15 +25,21 @@ winget install --id GoLang.Go -e --version 1.27.5 --source winget
 
 En una terminal nueva, `go version` debe responder `go version go1.27.5 windows/amd64`.
 
-### 2. Virtualización (probado en AMD)
+### 2. Virtualización (probado en AMD e Intel)
 
 ```powershell
 (Get-CimInstance Win32_Processor).VirtualizationFirmwareEnabled
 ```
 
-Si responde `False`, activarla en la BIOS: SVM Mode en AMD, VT-x en Intel. Si ya hay un hipervisor activo puede responder `False` igual; confirmarlo al final de la salida de `systeminfo`.
+Si responde `False`, comprobar si ya hay un hipervisor activo:
 
-### 3. WSL 2 (instalación probada)
+```powershell
+(Get-CimInstance Win32_ComputerSystem).HypervisorPresent
+```
+
+Si responde `True`, seguir con el paso 3: en una PC con Intel (i5-1135G7) el primer comando dio `False` y no hizo falta tocar la BIOS. Si los dos responden `False`, activarla en la BIOS: SVM Mode en AMD, VT-x en Intel.
+
+### 3. WSL 2 (probado)
 
 En una terminal de administrador:
 
@@ -43,7 +49,7 @@ wsl --install --no-distribution
 
 `wsl --version` debe responder; se instaló la 3.0.5. No hace falta una distribución de Linux.
 
-### 4. Docker Desktop (instalación probada)
+### 4. Docker Desktop (probado)
 
 ```powershell
 winget install --id Docker.DockerDesktop -e --version 4.103.0 --source winget
@@ -51,7 +57,7 @@ winget install --id Docker.DockerDesktop -e --version 4.103.0 --source winget
 
 Instala Docker Engine 29.10.2 y Compose 5.8.1.
 
-### 5. Reiniciar y comprobar (pendiente de probar)
+### 5. Reiniciar y comprobar (probado en Intel)
 
 Reiniciar, abrir Docker Desktop, aceptar los términos y esperar a que el motor esté en marcha. Después:
 
@@ -69,5 +75,6 @@ docker run --rm hello-world
 
 - El permiso de Docker aparece recién al terminar la descarga, que tardó unos 4 minutos. Hay que estar atento a ese momento.
 - No abrir un segundo instalador si parece detenido: revisar antes si el proceso «Docker Desktop Installer» sigue activo.
+- Si `docker` responde «failed to connect to the docker API», Docker Desktop está cerrado: abrirlo y esperar al motor, que tardó unos 25 segundos.
 - Las terminales abiertas antes de instalar no encuentran `go` ni `docker` en el PATH.
 - Docker Desktop requiere suscripción paga en empresas grandes: revisar la licencia antes de aceptarla.
